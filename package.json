@@ -1,17 +1,20 @@
 {
   "name": "ccq-tracker",
   "version": "2.0.0",
-  "description": "Theo dõi danh mục chứng chỉ quỹ (CCQ) — site tĩnh trên GitHub Pages, DB JSON mã hoá trong repo",
+  "description": "Theo dõi danh mục chứng chỉ quỹ (CCQ) — Vercel + MongoDB Atlas, đăng nhập 1 tài khoản admin",
   "type": "module",
   "engines": {
     "node": ">=22.6.0"
   },
   "scripts": {
+    "start": "vercel dev",
+    "import-mongo": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/import-mongo.ts",
+    "backup-mongo": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/backup-mongo.ts",
     "refresh-nav": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/refresh-nav.ts",
-    "start": "python3 -m http.server -d public 3001",
-    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test"
+    "test": "node --experimental-strip-types --experimental-test-module-mocks --disable-warning=ExperimentalWarning --test"
   },
   "dependencies": {
-    "chart.js": "^4.4.3"
+    "chart.js": "^4.4.3",
+    "mongodb": "^7.9.1"
   }
 }

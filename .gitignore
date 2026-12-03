@@ -2,3 +2,5 @@ node_modules/
 *.db
 *.log
 yarn.lock
+.env*
+.vercel

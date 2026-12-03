@@ -1,77 +1,39 @@
 // ---------- helpers ----------
 import * as store from "./lib/store.js";
 import { estimateSell, avgCostAfterBuy, holding } from "./lib/calc.js";
-import { deriveKey, encrypt, decrypt } from "./lib/crypto.js";
+let db, version;
 
-const REPO = "namnv2001/ccq-tracker";
-const BRANCH = "master";
-const DB_FILE = "public/db.enc.json";
-const pat = () => localStorage.getItem("ccq-pat");
-
-async function gh(path, opts = {}) {
-  const r = await fetch(`https://api.github.com/repos/${REPO}${path}`, {
+async function api(path, { body, ...opts } = {}) {
+  const r = await fetch(`/api/${path}`, {
     ...opts,
-    cache: "no-store", // API trả Cache-Control max-age=60: không tắt thì reload ngay sau khi sửa sẽ ra file + sha cũ
-    headers: { Authorization: `Bearer ${pat()}`, Accept: "application/vnd.github+json" },
+    cache: "no-store",
+    headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
   });
-  if (!r.ok) {
-    const e = new Error((await r.json().catch(() => ({}))).message || `GitHub HTTP ${r.status}`);
-    e.status = r.status;
-    throw e;
-  }
-  return r.status === 204 ? null : r.json();
+  const data = r.status === 204 ? null : await r.json().catch(() => ({}));
+  if (r.ok) return data;
+  if (r.status === 401 && path !== "login") showLogin(true);
+  const e = new Error(r.status === 401 ? "Phiên đăng nhập đã hết hạn — vui lòng đăng nhập lại." : data?.error || `HTTP ${r.status}`);
+  e.status = r.status;
+  e.data = data;
+  throw e;
 }
 
-let db, key, salt, sha;
-
-async function unlock(file) {
-  if (key && salt === file.salt) return decrypt(file, key);
-  for (;;) {
-    const pass = sessionStorage.getItem("ccq-pass") ?? prompt("Passphrase giải mã dữ liệu:");
-    if (pass == null) throw new Error("Cần passphrase để xem dữ liệu.");
-    try {
-      const k = await deriveKey(pass, file.salt);
-      const data = await decrypt(file, k);
-      [key, salt] = [k, file.salt];
-      sessionStorage.setItem("ccq-pass", pass);
-      return data;
-    } catch {
-      sessionStorage.removeItem("ccq-pass");
-      alert("Sai passphrase.");
-    }
-  }
-}
-
-// Có token: đọc thẳng từ repo (bản mới nhất + sha để ghi). Không có: đọc bản đã deploy, chỉ xem.
 async function loadDb() {
-  let file;
-  if (pat()) {
-    const r = await gh(`/contents/${DB_FILE}?ref=${BRANCH}`);
-    sha = r.sha;
-    file = JSON.parse(atob(r.content.replace(/\n/g, "")));
-  } else {
-    file = await (await fetch("db.enc.json", { cache: "no-store" })).json();
-  }
-  db = await unlock(file);
+  ({ db, version } = await api("db"));
   state.summary = store.portfolioSummary(db);
 }
 
-// Sửa trên bản sao, commit thành công mới nhận — lỗi giữa chừng không làm lệch dữ liệu đang hiển thị.
-async function mutate(message, fn) {
-  if (!pat()) throw new Error("Chưa có GitHub token — bấm nút Token để nhập.");
+// Sửa trên bản sao, lưu thành công mới nhận — lỗi giữa chừng không làm lệch dữ liệu đang hiển thị.
+async function mutate(fn) {
   const next = structuredClone(db);
   const result = fn(next);
-  const file = await encrypt(next, key, salt);
   try {
-    const r = await gh(`/contents/${DB_FILE}`, {
-      method: "PUT",
-      body: JSON.stringify({ message, content: btoa(JSON.stringify(file)), sha, branch: BRANCH }),
-    });
-    sha = r.content.sha;
+    ({ version } = await api("db", { method: "PUT", body: { db: next, version } }));
   } catch (e) {
-    if (e.status === 409 || e.status === 422) {
+    if (e.status === 409) {
       await loadDb();
-      throw new Error("Dữ liệu trên GitHub vừa thay đổi, đã tải lại — vui lòng thao tác lại.");
+      throw new Error("Dữ liệu vừa thay đổi, đã tải lại — vui lòng thao tác lại.");
     }
     throw e;
   }
@@ -125,19 +87,49 @@ document.getElementById("nav").addEventListener("click", (e) => {
 document.getElementById("btn-refresh").addEventListener("click", async (e) => {
   const btn = e.target; btn.disabled = true;
   try {
-    if (!pat()) throw new Error("Chưa có GitHub token — bấm nút Token để nhập.");
-    await gh("/actions/workflows/pages.yml/dispatches", { method: "POST", body: JSON.stringify({ ref: BRANCH }) });
-    alert("Đã kích hoạt cập nhật NAV trên GitHub Actions — khoảng 2 phút sau tải lại trang.");
+    const { changed, log } = await api("refresh-nav", { method: "POST" });
+    await loadDb();
+    await render();
+    alert((changed ? "Đã cập nhật NAV." : "Không có NAV mới.") + (log?.length ? "\n\n" + log.join("\n") : ""));
   } catch (err) {
-    alert("Không kích hoạt được cập nhật NAV:\n" + err.message + "\n\nBạn vẫn có thể nhập NAV thủ công qua tab Giao dịch.");
+    if (err.status !== 401) alert("Không cập nhật được NAV:\n" + err.message + "\n\nBạn vẫn có thể nhập NAV thủ công qua tab Giao dịch.");
   } finally { btn.disabled = false; }
 });
 
-document.getElementById("btn-token").addEventListener("click", () => {
-  const t = prompt("GitHub fine-grained token (chỉ repo ccq-tracker, quyền Contents + Actions read/write). Để trống để xoá:", pat() ?? "");
-  if (t == null) return;
-  if (t.trim()) localStorage.setItem("ccq-pat", t.trim()); else localStorage.removeItem("ccq-pat");
-  state.summary = null; render();
+// ---------- đăng nhập ----------
+const loginForm = document.getElementById("login");
+const loginError = document.getElementById("login-error");
+
+function showLogin(on) {
+  loginForm.hidden = !on;
+  for (const id of ["nav", "app", "btn-refresh", "btn-logout"]) document.getElementById(id).hidden = on;
+  if (on) { loginError.textContent = ""; loginForm.elements.user.focus(); }
+}
+
+loginForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = loginForm.querySelector("button"); btn.disabled = true;
+  loginError.textContent = "";
+  try {
+    await api("login", { method: "POST", body: { user: loginForm.elements.user.value, pass: loginForm.elements.pass.value } });
+    loginForm.elements.pass.value = "";
+    showLogin(false);
+    state.summary = null;
+    await render();
+  } catch (err) {
+    loginError.textContent =
+      err.status === 401 ? "Sai tài khoản hoặc mật khẩu." :
+      err.status === 429 ? `Sai quá nhiều lần, tạm khoá tới ${new Date(err.data?.lockedUntil).toLocaleTimeString("vi-VN")}.` :
+      "Lỗi đăng nhập: " + err.message;
+  } finally { btn.disabled = false; }
+});
+
+document.getElementById("btn-logout").addEventListener("click", async () => {
+  try { await api("logout", { method: "POST" }); } catch { /* vẫn xoá phiên phía client dù server lỗi */ }
+  clearCharts();
+  db = version = state.summary = null;
+  app.innerHTML = "";
+  showLogin(true);
 });
 
 // ---------- render dispatch ----------
@@ -147,7 +139,7 @@ async function render() {
     if (!state.summary) await loadDb();
     ({ dashboard: renderDashboard, transactions: renderTransactions, sell: renderSell, buy: renderBuy, fees: renderFees }[state.tab])();
   } catch (e) {
-    app.innerHTML = `<div class="panel down">Lỗi: ${e.message}</div>`;
+    if (e.status !== 401) app.innerHTML = `<div class="panel down">Lỗi: ${e.message}</div>`;
   }
 }
 
@@ -315,7 +307,7 @@ function listTx(code) {
   document.querySelectorAll("#t-list .del").forEach((b) => b.addEventListener("click", async () => {
     if (!confirm("Xoá giao dịch này?")) return;
     const id = Number(b.dataset.id);
-    try { await mutate("data: delete transaction", (d) => store.deleteTx(d, id)); }
+    try { await mutate((d) => store.deleteTx(d, id)); }
     catch (e) { alert("Lỗi: " + e.message); }
     if (editingId === id) cancelEdit();
     listTx(code);
@@ -333,8 +325,8 @@ async function addTx() {
     fee: editingId != null ? editingFee : undefined,
   };
   try {
-    if (editingId != null) await mutate("data: update transaction", (d) => store.updateTx(d, editingId, body));
-    else await mutate("data: add transaction", (d) => store.addTx(d, body));
+    if (editingId != null) await mutate((d) => store.updateTx(d, editingId, body));
+    else await mutate((d) => store.addTx(d, body));
     cancelEdit();
     document.getElementById("t-filter").value = body.fundCode; listTx(body.fundCode);
   } catch (e) { alert("Lỗi: " + e.message); }
@@ -462,7 +454,7 @@ function loadFees(code) {
       rate: parseNum(tr.querySelector(".fd-rate").value),
     }));
     try {
-      await mutate("data: update fees", (d) => store.setFees(d, code, out));
+      await mutate((d) => store.setFees(d, code, out));
       alert("Đã lưu biểu phí " + code);
     } catch (e) { alert("Lỗi: " + e.message); }
   });

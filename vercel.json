@@ -1,0 +1,12 @@
+{
+  "outputDirectory": "public",
+  "regions": [
+    "hkg1"
+  ],
+  "crons": [
+    {
+      "path": "/api/refresh-nav",
+      "schedule": "0 13 * * *"
+    }
+  ]
+}

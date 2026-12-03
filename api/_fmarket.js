@@ -1,5 +1,4 @@
-// Client API fmarket. Không test được trong sandbox (mạng chặn) — verify trên máy có internet.
-// Thiết kế phòng thủ: parse linh hoạt, lỗi rõ ràng, không chặn luồng nhập tay.
+// Client API fmarket. Thiết kế phòng thủ: parse linh hoạt, lỗi rõ ràng, không chặn luồng nhập tay.
 
 const BASE = "https://api.fmarket.vn";
 const HEADERS = {
@@ -10,10 +9,8 @@ const HEADERS = {
   Referer: "https://fmarket.vn/",
 };
 
-export type FmarketProduct = { id: number; code: string; name: string; nav: number | null; navDate: string | null };
-
 /** Lấy danh sách quỹ + NAV mới nhất, dùng để map code -> productId. */
-export async function fetchProducts(): Promise<FmarketProduct[]> {
+export async function fetchProducts() {
   const res = await fetch(`${BASE}/res/products/filter`, {
     method: "POST",
     headers: HEADERS,
@@ -33,8 +30,8 @@ export async function fetchProducts(): Promise<FmarketProduct[]> {
     }),
   });
   if (!res.ok) throw new Error(`fmarket filter HTTP ${res.status}`);
-  const json: any = await res.json();
-  const rows: any[] = json?.data?.rows ?? json?.data ?? [];
+  const json = await res.json();
+  const rows = json?.data?.rows ?? json?.data ?? [];
   return rows.map((r) => ({
     id: r.id,
     code: r.shortName ?? r.code ?? "",
@@ -45,9 +42,9 @@ export async function fetchProducts(): Promise<FmarketProduct[]> {
 }
 
 /** Phân giải productId cho danh sách code (vd DCDS/VESAF/DCBF). */
-export async function resolveProductIds(codes: string[]): Promise<Record<string, FmarketProduct>> {
+export async function resolveProductIds(codes) {
   const products = await fetchProducts();
-  const map: Record<string, FmarketProduct> = {};
+  const map = {};
   for (const code of codes) {
     const hit = products.find((p) => p.code?.toUpperCase() === code.toUpperCase());
     if (hit) map[code] = hit;
@@ -55,10 +52,8 @@ export async function resolveProductIds(codes: string[]): Promise<Record<string,
   return map;
 }
 
-export type NavPoint = { navDate: string; nav: number };
-
 /** Lịch sử NAV theo productId trong khoảng ngày (ISO yyyy-mm-dd). */
-export async function fetchNavHistory(productId: number, fromIso: string, toIso: string): Promise<NavPoint[]> {
+export async function fetchNavHistory(productId, fromIso, toIso) {
   const res = await fetch(`${BASE}/res/product/get-nav-history`, {
     method: "POST",
     headers: HEADERS,
@@ -70,14 +65,14 @@ export async function fetchNavHistory(productId: number, fromIso: string, toIso:
     }),
   });
   if (!res.ok) throw new Error(`fmarket nav-history HTTP ${res.status}`);
-  const json: any = await res.json();
-  const rows: any[] = json?.data ?? [];
+  const json = await res.json();
+  const rows = json?.data ?? [];
   return rows
     .map((r) => ({ navDate: normalizeDate(r.navDate ?? r.date), nav: Number(r.nav) }))
     .filter((p) => p.navDate && Number.isFinite(p.nav));
 }
 
-function normalizeDate(v: any): string {
+function normalizeDate(v) {
   if (v == null) return "";
   if (typeof v === "number") return new Date(v).toISOString().slice(0, 10);
   const s = String(v);
