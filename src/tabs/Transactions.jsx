@@ -3,7 +3,7 @@ import { App, Button, Card, DatePicker, Form, InputNumber, Popconfirm, Select, S
 import dayjs from "dayjs";
 import { useData } from "../data.jsx";
 import * as store from "../lib/store.js";
-import { navFmt, num, today, vnd, vnNumberInput } from "../format.js";
+import { navFmt, num, pct, pnlColor, today, vnd, vnNumberInput } from "../format.js";
 
 const DATE = "YYYY-MM-DD";
 const TYPES = [{ value: "BUY", label: "Mua" }, { value: "SELL", label: "Bán" }];
@@ -16,7 +16,8 @@ export default function Transactions() {
   const codes = db.funds.map((f) => f.code);
   const fundOptions = codes.map((c) => ({ value: c, label: c }));
 
-  const [filter, setFilter] = useState(codes[0]);
+  const fund = Form.useWatch("fundCode", form) ?? codes[0];
+  const currentNav = store.latestNav(db, fund);
   const [editing, setEditing] = useState(null);
   const [navHint, setNavHint] = useState("");
   const [saving, setSaving] = useState(false);
@@ -65,7 +66,6 @@ export default function Transactions() {
       message.success(editing ? "Đã cập nhật giao dịch." : "Đã thêm giao dịch.");
       cancelEdit();
       setNavHint("");
-      setFilter(body.fundCode);
     } catch (e) {
       showError(e);
     } finally {
@@ -82,6 +82,13 @@ export default function Transactions() {
     }
   };
 
+  // setFieldValue doesn't fire onValuesChange, so refill the NAV by hand.
+  const pickFund = (code) => {
+    if (editing) cancelEdit();
+    form.setFieldValue("fundCode", code);
+    fillNavByDate();
+  };
+
   const columns = [
     { title: "Ngày", dataIndex: "tradeDate" },
     { title: "Loại", dataIndex: "type", render: typeLabel },
@@ -89,6 +96,16 @@ export default function Transactions() {
     { title: "Số CCQ", dataIndex: "units", align: "right", render: (u) => num(u) },
     { title: "Số tiền", dataIndex: "amount", align: "right", render: vnd },
     { title: "Phí", dataIndex: "fee", align: "right", render: vnd },
+    {
+      title: "Lãi/Lỗ so với NAV hiện tại",
+      key: "pnl",
+      align: "right",
+      render: (_, r) => {
+        if (r.type !== "BUY" || !currentNav || !r.nav) return "—";
+        const pnl = (currentNav - r.nav) * r.units;
+        return <span style={{ color: pnlColor(pnl) }}>{vnd(pnl)} ({pct(currentNav / r.nav - 1)})</span>;
+      },
+    },
     {
       title: "Thao tác",
       key: "actions",
@@ -156,12 +173,20 @@ export default function Transactions() {
         {navHint && <div><Typography.Text type="secondary">{navHint}</Typography.Text></div>}
       </Card>
 
-      <Card title="Lịch sử giao dịch" extra={<Select value={filter} onChange={setFilter} options={fundOptions} style={{ width: 120 }} />}>
+      <Card
+        title="Lịch sử giao dịch"
+        extra={
+          <Space>
+            {currentNav != null && <Typography.Text type="secondary">NAV hiện tại: {navFmt(currentNav)}</Typography.Text>}
+            <Select value={fund} onChange={pickFund} options={fundOptions} style={{ width: 120 }} />
+          </Space>
+        }
+      >
         <Table
           rowKey="id"
           size="small"
           columns={columns}
-          dataSource={store.transactions(db, filter)}
+          dataSource={store.transactions(db, fund)}
           pagination={{ pageSize: 20, hideOnSinglePage: true }}
           locale={{ emptyText: "Chưa có giao dịch." }}
           scroll={{ x: true }}
