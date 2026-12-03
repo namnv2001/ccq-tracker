@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { App, Button, Card, Empty, InputNumber, Select, Space, Table, Typography } from "antd";
+import { App, Button, Card, Empty, Select, Space, Table, Typography } from "antd";
+import NumberInput from "../NumberInput.jsx";
 import { useData } from "../data.jsx";
 import * as store from "../lib/store.js";
-import { vnNumberInput } from "../format.js";
 
 // fees.js/calc.js expect a fraction (0.01 = 1%) but people think in percent; toFixed drops float noise like 1.5000000000000002.
 const rateToPercent = (rate) => +(rate * 100).toFixed(6);
@@ -22,8 +22,7 @@ function FeeEditor({ code }) {
   const add = () => setRows((rs) => [...rs, toRow({ minDays: 0, maxDays: null, rate: 0 })]);
 
   const numberCell = (field, props) => (value, row) => (
-    <InputNumber
-      {...vnNumberInput}
+    <NumberInput
       min={0}
       value={value}
       onChange={(v) => edit(row.key, field, v)}

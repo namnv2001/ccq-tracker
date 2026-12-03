@@ -13,18 +13,5 @@ export const DOWN = "#e0464c";
 export const pnlColor = (x) => (x >= 0 ? UP : DOWN);
 export const COLORS = ["#4d8bff", "#24c38a", "#f2a33c", "#a06bff", "#f2555a", "#3ccfdc"];
 
-/** Spread onto <InputNumber> to type numbers the vi-VN way: "." groups thousands, "," is the decimal mark. */
-export const vnNumberInput = {
-  formatter: (v, { userTyping, input }) => {
-    if (v == null || v === "") return "";
-    if (userTyping) return input;
-    const [int, dec] = String(v).split(".");
-    return int.replace(/\B(?=(\d{3})+(?!\d))/g, ".") + (dec ? "," + dec : "");
-  },
-  parser: (s) => (s ?? "").replace(/\./g, "").replace(",", "."),
-  decimalSeparator: ",",
-  style: { width: "100%" },
-};
-
 const ASSET_LABEL = { STOCK: "Cổ phiếu", BOND: "Trái phiếu", BALANCED: "Cân bằng" };
 export const assetLabel = (t) => ASSET_LABEL[t] ?? t;

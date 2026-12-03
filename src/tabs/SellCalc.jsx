@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Alert, Button, Card, Col, Descriptions, Form, InputNumber, Row, Select, Table, Typography } from "antd";
+import { Alert, Button, Card, Col, Descriptions, Form, Row, Select, Table, Typography } from "antd";
+import NumberInput from "../NumberInput.jsx";
 import { useData } from "../data.jsx";
 import * as store from "../lib/store.js";
 import { estimateSell, holding } from "../lib/calc.js";
-import { DOWN, navFmt, num, pct, pnlColor, today, vnd, vnNumberInput } from "../format.js";
+import { DOWN, navFmt, num, pct, pnlColor, today, vnd } from "../format.js";
 
 const lotColumns = [
   { title: "Lô mua", dataIndex: "tradeDate" },
@@ -66,17 +67,17 @@ export default function SellCalc() {
           </Col>
           <Col xs={12} sm={6} md={5}>
             <Form.Item name="units" label="Số CCQ bán">
-              <InputNumber {...vnNumberInput} min={0} />
+              <NumberInput min={0} />
             </Form.Item>
           </Col>
           <Col xs={12} sm={6} md={4}>
             <Form.Item name="percent" label="hoặc % danh mục">
-              <InputNumber {...vnNumberInput} min={0} max={100} placeholder="vd 50" />
+              <NumberInput min={0} max={100} placeholder="vd 50" />
             </Form.Item>
           </Col>
           <Col xs={24} sm={12} md={6}>
             <Form.Item name="nav" label="NAV hiện tại">
-              <InputNumber {...vnNumberInput} min={0} placeholder="Mặc định NAV mới nhất" />
+              <NumberInput min={0} placeholder="Mặc định NAV mới nhất" />
             </Form.Item>
           </Col>
           <Col xs={24} sm={12} md={3}>

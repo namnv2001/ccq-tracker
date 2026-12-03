@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Button, Card, Col, Descriptions, Form, InputNumber, Row, Select } from "antd";
+import { Button, Card, Col, Descriptions, Form, Row, Select } from "antd";
+import NumberInput from "../NumberInput.jsx";
 import { useData } from "../data.jsx";
 import * as store from "../lib/store.js";
 import { avgCostAfterBuy, holding } from "../lib/calc.js";
-import { num, pnlColor, vnd, vnNumberInput } from "../format.js";
+import { num, pnlColor, vnd } from "../format.js";
 
 function resultItems(r) {
   return [
@@ -38,12 +39,12 @@ export default function BuyCalc() {
           </Col>
           <Col xs={24} sm={12} md={7}>
             <Form.Item name="amount" label="Số tiền dự định mua" rules={[{ required: true, message: "Nhập số tiền" }]}>
-              <InputNumber {...vnNumberInput} min={0} placeholder="vd 5.000.000" />
+              <NumberInput min={0} placeholder="vd 5.000.000" />
             </Form.Item>
           </Col>
           <Col xs={24} sm={12} md={7}>
             <Form.Item name="nav" label="NAV dự kiến">
-              <InputNumber {...vnNumberInput} min={0} placeholder="Mặc định NAV mới nhất" />
+              <NumberInput min={0} placeholder="Mặc định NAV mới nhất" />
             </Form.Item>
           </Col>
           <Col xs={24} sm={12} md={4}>

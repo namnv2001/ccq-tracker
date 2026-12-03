@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { App, Button, Card, DatePicker, Form, InputNumber, Popconfirm, Select, Space, Table, Typography } from "antd";
+import { App, Button, Card, DatePicker, Form, Popconfirm, Select, Space, Table, Typography } from "antd";
+import NumberInput from "../NumberInput.jsx";
 import dayjs from "dayjs";
 import { useData } from "../data.jsx";
 import * as store from "../lib/store.js";
-import { navFmt, num, pct, pnlColor, today, vnd, vnNumberInput } from "../format.js";
+import { navFmt, num, pct, pnlColor, today, vnd } from "../format.js";
 
 const DATE = "YYYY-MM-DD";
 const TYPES = [{ value: "BUY", label: "Mua" }, { value: "SELL", label: "Bán" }];
@@ -143,10 +144,10 @@ export default function Transactions() {
               <DatePicker allowClear={false} />
             </Form.Item>
             <Form.Item name="nav" label="NAV (giá/CCQ)" rules={[{ required: true, message: "Nhập NAV" }]}>
-              <InputNumber {...vnNumberInput} min={0} placeholder="vd 90.000" style={{ width: 160 }} />
+              <NumberInput min={0} placeholder="vd 90.000" style={{ width: 160 }} />
             </Form.Item>
             <Form.Item name="amount" label="Số tiền">
-              <InputNumber {...vnNumberInput} min={0} placeholder="để trống nếu nhập CCQ" style={{ width: 190 }} />
+              <NumberInput min={0} placeholder="để trống nếu nhập CCQ" style={{ width: 190 }} />
             </Form.Item>
             <Form.Item
               name="units"
@@ -157,7 +158,7 @@ export default function Transactions() {
                   units != null || getFieldValue("amount") != null ? Promise.resolve() : Promise.reject(new Error("Nhập Số tiền hoặc Số CCQ")),
               })]}
             >
-              <InputNumber {...vnNumberInput} min={0} placeholder="để trống nếu nhập tiền" style={{ width: 190 }} />
+              <NumberInput min={0} placeholder="để trống nếu nhập tiền" style={{ width: 190 }} />
             </Form.Item>
             <Form.Item label=" ">
               <Space>
