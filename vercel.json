@@ -1,5 +1,6 @@
 {
-  "outputDirectory": "public",
+  "framework": "vite",
+  "outputDirectory": "dist",
   "regions": [
     "hkg1"
   ],

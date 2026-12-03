@@ -7,6 +7,8 @@
     "node": ">=22.6.0"
   },
   "scripts": {
+    "dev": "vite",
+    "build": "vite build",
     "start": "vercel dev",
     "import-mongo": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/import-mongo.ts",
     "backup-mongo": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/backup-mongo.ts",
@@ -14,7 +16,15 @@
     "test": "node --experimental-strip-types --experimental-test-module-mocks --disable-warning=ExperimentalWarning --test"
   },
   "dependencies": {
+    "antd": "^6.7.2",
     "chart.js": "^4.4.3",
-    "mongodb": "^7.9.1"
+    "dayjs": "^1.11.23",
+    "mongodb": "^7.9.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "vite": "^8.4.1"
   }
 }

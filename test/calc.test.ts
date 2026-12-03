@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { avgCost, avgCostAfterBuy, valuation, estimateSell, remainingLots, holding } from "../public/lib/calc.js";
-import { feeRateForHoldingDays } from "../public/lib/fees.js";
-import { daysBetween } from "../public/lib/money.js";
+import { avgCost, avgCostAfterBuy, valuation, estimateSell, remainingLots, holding } from "../src/lib/calc.js";
+import { feeRateForHoldingDays } from "../src/lib/fees.js";
+import { daysBetween } from "../src/lib/money.js";
 
 type Lot = { tradeDate: string; units: number; nav: number };
 type FeeTier = { minDays: number; maxDays: number | null; rate: number };

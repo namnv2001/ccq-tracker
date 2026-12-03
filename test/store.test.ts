@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import * as store from "../public/lib/store.js";
-import { deriveKey, encrypt, decrypt, newSalt } from "../public/lib/crypto.js";
+import * as store from "../src/lib/store.js";
+import { deriveKey, encrypt, decrypt, newSalt } from "../src/lib/crypto.js";
 
 const emptyDb = () => ({
   funds: [{ code: "DCDS", name: "DC", issuer: "DC", assetType: "STOCK", fmarketProductId: null }],

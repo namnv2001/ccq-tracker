@@ -3,7 +3,7 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
-import { deriveKey, encrypt, decrypt, newSalt } from "../public/lib/crypto.js";
+import { deriveKey, encrypt, decrypt, newSalt } from "../src/lib/crypto.js";
 import { col, PORTFOLIO_ID } from "../api/_mongo.js";
 
 const pass = process.env.CCQ_PASSPHRASE;

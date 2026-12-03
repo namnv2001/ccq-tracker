@@ -2,7 +2,7 @@
 
 Theo dõi danh mục chứng chỉ quỹ (CCQ): giá vốn trung bình, NAV từ fmarket, ước tính thực nhận khi bán (phí theo thời gian nắm giữ).
 
-UI + API trên **Vercel** (`public/` + `api/`), dữ liệu trên **MongoDB Atlas** (cluster `ccq-tracker-cluster`, db `ccq`): toàn bộ danh mục là 1 document `portfolio`. Chỉ 1 tài khoản admin, đăng nhập mới xem/sửa được.
+UI React + antd (Vite) và API trên **Vercel** (`src/` + `api/`), dữ liệu trên **MongoDB Atlas** (cluster `ccq-tracker-cluster`, db `ccq`): toàn bộ danh mục là 1 document `portfolio`. Chỉ 1 tài khoản admin, đăng nhập mới xem/sửa được.
 
 ## Dùng
 
@@ -33,7 +33,8 @@ Khôi phục: giải mã file bằng `public/lib/crypto.js`, rồi nạp lại n
 Local: các biến trên để trong `.env.local` (đã gitignore).
 
 ```bash
-npm start            # vercel dev
+npm start            # vercel dev: UI + API (dùng env của Vercel)
+npm run build        # vite build -> dist/
 npm test
 node --env-file=.env.local --experimental-strip-types scripts/refresh-nav.ts   # refresh NAV từ máy local
 ```
@@ -42,8 +43,11 @@ node --env-file=.env.local --experimental-strip-types scripts/refresh-nav.ts   #
 
 ```
 api/               db, login, logout, refresh-nav; _auth, _mongo, _nav, _fmarket (không phải route)
-public/            index.html, app.js, styles.css, vendor/chart.umd.js
-public/lib/        calc (giá vốn/FIFO/định giá), fees, money, store (đọc/sửa DB JSON), crypto (backup)
+index.html         entry của Vite
+src/               main, App (layout + tabs), data (DataProvider/useData), Login, ChartCanvas, format, api
+src/tabs/          Dashboard, Transactions, SellCalc, BuyCalc, Fees
+src/lib/           calc (giá vốn/FIFO/định giá), fees, money, store (đọc/sửa DB JSON), crypto (backup)
+public/            favicon
 scripts/           import-mongo, refresh-nav, backup-mongo
 test/              unit test
 ```

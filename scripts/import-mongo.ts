@@ -3,8 +3,8 @@
 
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { deriveKey, decrypt } from "../public/lib/crypto.js";
-import { portfolioSummary } from "../public/lib/store.js";
+import { deriveKey, decrypt } from "../src/lib/crypto.js";
+import { portfolioSummary } from "../src/lib/store.js";
 import { col, PORTFOLIO_ID } from "../api/_mongo.js";
 
 const pass = process.env.CCQ_PASSPHRASE;
