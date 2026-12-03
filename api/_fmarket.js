@@ -36,6 +36,8 @@ export async function fetchProducts() {
     id: r.id,
     code: r.shortName ?? r.code ?? "",
     name: r.name ?? r.shortName ?? "",
+    issuer: r.owner?.shortName ?? r.owner?.name ?? "",
+    assetType: r.dataFundAssetType?.code ?? null,
     nav: typeof r.nav === "number" ? r.nav : null,
     navDate: r.navDate ?? r.lastNAVDate ?? null,
   }));

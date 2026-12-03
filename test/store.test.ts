@@ -49,3 +49,19 @@ test("mã hoá -> giải mã ra đúng object, IV mới mỗi lần", async () =
   const wrong = await deriveKey("wrong", salt);
   await assert.rejects(decrypt(f1, wrong));
 });
+
+test("addFund/removeFund: thêm quỹ mới có biểu phí mặc định, chặn trùng mã, chỉ xoá quỹ chưa có giao dịch", () => {
+  const db = emptyDb();
+  store.addFund(db, { code: " vcbf-bcf ", name: "VCBF BCF", issuer: "VCBF", assetType: "STOCK", fmarketProductId: 42, nav: 30000, navDate: "2026-12-01" });
+  assert.deepEqual(db.funds.at(-1), { code: "VCBF-BCF", name: "VCBF BCF", issuer: "VCBF", assetType: "STOCK", fmarketProductId: 42 });
+  assert.deepEqual(store.feeTiers(db, "VCBF-BCF"), [{ minDays: 0, maxDays: null, rate: 0 }]);
+  assert.equal(store.latestNav(db, "VCBF-BCF"), 30000);
+  assert.equal(store.portfolioSummary(db).funds.find((f) => f.code === "VCBF-BCF").currentValue, 0);
+  assert.throws(() => store.addFund(db, { code: "DCDS" }), /đã có/);
+
+  store.addTx(db, { fundCode: "DCDS", type: "BUY", tradeDate: "2025-01-01", nav: 100, amount: 1000 });
+  assert.throws(() => store.removeFund(db, "DCDS"), /đã có giao dịch/);
+  store.removeFund(db, "VCBF-BCF");
+  assert.equal(db.funds.some((f) => f.code === "VCBF-BCF"), false);
+  assert.equal("VCBF-BCF" in db.fees || "VCBF-BCF" in db.nav, false);
+});

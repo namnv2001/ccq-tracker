@@ -8,6 +8,8 @@ UI React + antd (Vite) và API trên **Vercel** (`src/` + `api/`), dữ liệu t
 
 - Mở site → đăng nhập. Phiên giữ 30 ngày (cookie `HttpOnly`).
 - Sai mật khẩu 5 lần → khoá đăng nhập 15 phút.
+- Tab **Quỹ**: chọn thêm quỹ cần theo dõi từ danh sách của fmarket (tự lấy lịch sử NAV 1 năm, biểu phí mặc định 0%); bỏ được quỹ chưa có giao dịch.
+- Nút Sáng/Tối trên header; lần đầu theo cài đặt của hệ điều hành.
 - Hai nơi cùng sửa: bên lưu sau nhận "Dữ liệu vừa thay đổi", app tự tải lại, thao tác lại là được.
 
 ## NAV từ fmarket
@@ -42,10 +44,10 @@ node --env-file=.env.local --experimental-strip-types scripts/refresh-nav.ts   #
 ## Cấu trúc
 
 ```
-api/               db, login, logout, refresh-nav; _auth, _mongo, _nav, _fmarket (không phải route)
+api/               db, login, logout, refresh-nav, funds (danh sách quỹ fmarket); _auth, _mongo, _nav, _fmarket (không phải route)
 index.html         entry của Vite
 src/               main, App (layout + tabs), data (DataProvider/useData), Login, ChartCanvas, format, api
-src/tabs/          Dashboard, Transactions, SellCalc, BuyCalc, Fees
+src/tabs/          Dashboard, Transactions, SellCalc, BuyCalc, Fees, Funds
 src/lib/           calc (giá vốn/FIFO/định giá), fees, money, store (đọc/sửa DB JSON), crypto (backup)
 public/            favicon
 scripts/           import-mongo, refresh-nav, backup-mongo

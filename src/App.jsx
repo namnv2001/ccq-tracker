@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { App as AntApp, Button, Grid, Layout, Result, Space, Spin, Tabs, Tag, Typography } from "antd";
+import { App as AntApp, Button, Grid, Layout, Result, Space, Spin, Switch, Tabs, Tag, Typography, theme } from "antd";
 import { useData } from "./data.jsx";
 import Login from "./Login.jsx";
 import Dashboard from "./tabs/Dashboard.jsx";
@@ -7,6 +7,7 @@ import Transactions from "./tabs/Transactions.jsx";
 import SellCalc from "./tabs/SellCalc.jsx";
 import BuyCalc from "./tabs/BuyCalc.jsx";
 import Fees from "./tabs/Fees.jsx";
+import Funds from "./tabs/Funds.jsx";
 
 const TABS = [
   { key: "dashboard", label: "Tổng quan", children: <Dashboard /> },
@@ -14,6 +15,7 @@ const TABS = [
   { key: "sell", label: "Máy tính bán", children: <SellCalc /> },
   { key: "buy", label: "Máy tính mua", children: <BuyCalc /> },
   { key: "fees", label: "Biểu phí", children: <Fees /> },
+  { key: "funds", label: "Quỹ", children: <Funds /> },
 ];
 
 function RefreshNavButton({ compact }) {
@@ -43,22 +45,32 @@ function Body() {
   return <Tabs items={TABS} destroyOnHidden />;
 }
 
-export default function App() {
+export default function App({ mode, onModeChange }) {
   const { status, logout } = useData();
   const { md } = Grid.useBreakpoint();
+  const { token } = theme.useToken();
   return (
     <Layout style={{ minHeight: "100vh" }}>
-      <Layout.Header style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12, height: "auto", lineHeight: "normal", padding: md ? "14px 24px" : "12px 16px" }}>
+      <Layout.Header style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12, height: "auto", lineHeight: "normal", padding: md ? "14px 24px" : "12px 16px", borderBottom: `1px solid ${token.colorBorderSecondary}` }}>
         <img src="/favicon.svg" alt="" width={28} height={28} />
         <Typography.Title level={4} style={{ margin: 0, whiteSpace: "nowrap" }}>CCQ Tracker</Typography.Title>
         {md && <Tag>Cập nhật: {new Date().toLocaleDateString("vi-VN")}</Tag>}
         <div style={{ flex: 1 }} />
-        {status === "ready" && (
-          <Space>
+        <Space wrap>
+          <Switch
+            checked={mode === "dark"}
+            onChange={(on) => onModeChange(on ? "dark" : "light")}
+            checkedChildren="Tối"
+            unCheckedChildren="Sáng"
+            aria-label="Giao diện tối"
+          />
+          {status === "ready" && (
+            <>
             <RefreshNavButton compact={!md} />
             <Button onClick={logout}>Đăng xuất</Button>
-          </Space>
-        )}
+            </>
+          )}
+        </Space>
       </Layout.Header>
       <Layout.Content style={{ padding: md ? "8px 24px 24px" : "4px 12px 16px", maxWidth: 1200, width: "100%", margin: "0 auto" }}>
         <Body />

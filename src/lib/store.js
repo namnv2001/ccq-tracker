@@ -100,3 +100,23 @@ export function setFees(db, code, tiers) {
     rate: Number(t.rate),
   }));
 }
+
+const DEFAULT_FEE_TIERS = [{ minDays: 0, maxDays: null, rate: 0 }];
+
+export function addFund(db, { code, name, issuer, assetType, fmarketProductId, nav, navDate }) {
+  code = String(code ?? "").trim().toUpperCase();
+  if (!code) throw new Error("Thiếu mã quỹ");
+  if (db.funds.some((f) => f.code === code)) throw new Error(`Quỹ ${code} đã có trong danh mục`);
+  db.funds.push({ code, name: name || code, issuer: issuer || "", assetType: assetType || null, fmarketProductId: fmarketProductId ?? null });
+  db.fees[code] ??= structuredClone(DEFAULT_FEE_TIERS);
+  db.nav[code] ??= {};
+  if (nav != null && navDate) db.nav[code][navDate] ??= nav;
+}
+
+/** Only a fund with no transactions can be removed: its history is what the portfolio numbers are built from. */
+export function removeFund(db, code) {
+  if (txOf(db, code).length > 0) throw new Error(`Quỹ ${code} đã có giao dịch, không xoá được`);
+  db.funds = db.funds.filter((f) => f.code !== code);
+  delete db.fees[code];
+  delete db.nav[code];
+}

@@ -3,9 +3,8 @@ import { Card, Col, Empty, Row, Select, Space, Statistic, Table, Tag } from "ant
 import { useData } from "../data.jsx";
 import * as store from "../lib/store.js";
 import ChartCanvas from "../ChartCanvas.jsx";
-import { COLORS, DOWN, UP, num, pct, pnlColor, vnd } from "../format.js";
+import { COLORS, DOWN, UP, assetLabel, num, pct, pnlColor, vnd } from "../format.js";
 
-const LEGEND_COLOR = "#e6ecf5";
 const AXES = { x: { ticks: { maxTicksLimit: 8 } } };
 
 const colored = (render) => (v) => <span style={{ color: pnlColor(v) }}>{render(v)}</span>;
@@ -18,7 +17,7 @@ const COLUMNS = [
     render: (code, f) => (
       <Space size={4} wrap>
         <b>{code}</b>
-        <Tag>{f.assetType}</Tag>
+        {f.assetType && <Tag>{assetLabel(f.assetType)}</Tag>}
       </Space>
     ),
   },
@@ -55,7 +54,6 @@ function FundCharts({ funds }) {
   const allocation = useMemo(() => ({
     type: "doughnut",
     data: { labels: funds.map((f) => f.code), datasets: [{ data: funds.map((f) => f.currentValue), backgroundColor: COLORS }] },
-    options: { plugins: { legend: { labels: { color: LEGEND_COLOR } } } },
   }), [funds]);
 
   const pnlByFund = useMemo(() => ({
@@ -94,7 +92,7 @@ function NavChart({ db, codes }) {
       data: {
         labels: hist.map((h) => h.navDate),
         datasets: [
-          { label: "NAV", data: hist.map((h) => h.nav), borderColor: COLORS[0], pointRadius: 0, tension: 0.2 },
+          { label: "NAV", data: hist.map((h) => h.nav), borderColor: COLORS[0], backgroundColor: COLORS[0], pointRadius: 0, tension: 0.2 },
           {
             label: "Giá mua",
             data: hist.map((h) => tradeNavByDate.get(h.navDate) ?? null),
@@ -105,7 +103,7 @@ function NavChart({ db, codes }) {
           },
         ],
       },
-      options: { plugins: { legend: { labels: { color: LEGEND_COLOR } } }, scales: AXES },
+      options: { scales: AXES },
     };
   }, [db, code]);
 
