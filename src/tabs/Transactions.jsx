@@ -110,6 +110,7 @@ export default function Transactions() {
     {
       title: "Thao tác",
       key: "actions",
+      align: "right",
       render: (_, r) => (
         <Space>
           <Button size="small" onClick={() => startEdit(r)}>Sửa</Button>

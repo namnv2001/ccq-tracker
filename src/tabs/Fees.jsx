@@ -35,7 +35,7 @@ function FeeEditor({ code }) {
     { title: "Từ ngày", dataIndex: "minDays", render: numberCell("minDays", { precision: 0 }) },
     { title: "Đến ngày (<)", dataIndex: "maxDays", render: numberCell("maxDays", { precision: 0, placeholder: "Vô hạn" }) },
     { title: "Phí", dataIndex: "percent", render: numberCell("percent", { max: 100, placeholder: "vd 1", suffix: "%" }) },
-    { key: "remove", width: 70, render: (_, row) => <Button danger type="text" onClick={() => remove(row.key)}>Xoá</Button> },
+    { key: "remove", width: 70, align: "right", render: (_, row) => <Button danger type="text" onClick={() => remove(row.key)}>Xoá</Button> },
   ];
 
   const save = async () => {

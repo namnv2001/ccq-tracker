@@ -103,6 +103,7 @@ function TrackedFunds() {
     {
       title: "",
       key: "actions",
+      align: "right",
       render: (_, f) =>
         f.txCount > 0 ? null : (
           <Popconfirm title={`Bỏ theo dõi ${f.code}?`} okText="Bỏ" cancelText="Huỷ" okButtonProps={{ danger: true }} onConfirm={() => remove(f.code)}>
