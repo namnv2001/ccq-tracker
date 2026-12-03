@@ -3,6 +3,7 @@ import { Card, Col, Empty, Row, Select, Space, Statistic, Table, Tag } from "ant
 import { useData } from "../data.jsx";
 import * as store from "../lib/store.js";
 import ChartCanvas from "../ChartCanvas.jsx";
+import IndustryCard from "../IndustryCard.jsx";
 import { COLORS, DOWN, UP, assetLabel, num, pct, pnlColor, vnd } from "../format.js";
 
 const AXES = { x: { ticks: { maxTicksLimit: 8 } } };
@@ -138,6 +139,7 @@ export default function Dashboard() {
           scroll={{ x: "max-content" }}
         />
       </Card>
+      <IndustryCard />
       <NavChart db={db} codes={codes} />
     </Space>
   );

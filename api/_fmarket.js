@@ -85,3 +85,30 @@ function normalizeDate(v) {
   if (vn) return `${vn[3]}-${vn[2].padStart(2, "0")}-${vn[1].padStart(2, "0")}`;
   return s.slice(0, 10);
 }
+
+// fmarket names cash differently per fund; one label lets the portfolio view add them up.
+const CASH_LABEL = "Tiền & tương đương";
+
+/** One fund's breakdown in % of NAV: industries when fmarket has them (the rest is cash), else its asset allocation. */
+export async function fetchHoldings(productId) {
+  const res = await fetch(`${BASE}/res/products/${productId}`, { headers: HEADERS });
+  if (!res.ok) throw new Error(`fmarket product ${productId} HTTP ${res.status}`);
+  const p = (await res.json())?.data ?? {};
+  const industries = (p.productIndustriesHoldingList ?? []).filter((x) => x.assetPercent > 0);
+  const assets = (p.productAssetHoldingList ?? []).filter((x) => x.assetPercent > 0);
+  const reportTime = assets[0]?.reportTime ?? null;
+  const reportDate = reportTime ? new Date(reportTime).toISOString().slice(0, 10) : null;
+
+  let slices;
+  if (industries.length > 0) {
+    slices = industries.map((x) => ({ label: x.industry, pct: x.assetPercent }));
+    const rest = 100 - slices.reduce((s, x) => s + x.pct, 0);
+    if (rest > 0.005) slices.push({ label: CASH_LABEL, pct: rest });
+  } else {
+    slices = assets.map((x) => ({
+      label: x.assetType?.code === "CASH" ? CASH_LABEL : x.assetType?.name ?? x.assetType?.code ?? CASH_LABEL,
+      pct: x.assetPercent,
+    }));
+  }
+  return { reportDate, slices };
+}
