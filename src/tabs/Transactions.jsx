@@ -4,7 +4,7 @@ import NumberInput from "../NumberInput.jsx";
 import dayjs from "dayjs";
 import { useData } from "../data.jsx";
 import * as store from "../lib/store.js";
-import { navFmt, num, pct, pnlColor, today, vnd } from "../format.js";
+import { dmy, navFmt, num, pct, pnlColor, today, vnd } from "../format.js";
 
 const DATE = "YYYY-MM-DD";
 const TYPES = [{ value: "BUY", label: "Mua" }, { value: "SELL", label: "Bán" }];
@@ -91,7 +91,7 @@ export default function Transactions() {
   };
 
   const columns = [
-    { title: "Ngày", dataIndex: "tradeDate" },
+    { title: "Ngày", dataIndex: "tradeDate", render: dmy },
     { title: "Loại", dataIndex: "type", render: typeLabel },
     { title: "NAV", dataIndex: "nav", align: "right", render: navFmt },
     { title: "Số CCQ", dataIndex: "units", align: "right", render: (u) => num(u) },
@@ -142,7 +142,7 @@ export default function Transactions() {
               <Select options={TYPES} style={{ width: 100 }} />
             </Form.Item>
             <Form.Item name="tradeDate" label="Ngày" rules={[{ required: true, message: "Chọn ngày" }]}>
-              <DatePicker allowClear={false} />
+              <DatePicker allowClear={false} format="DD/MM/YYYY" />
             </Form.Item>
             <Form.Item name="nav" label="NAV (giá/CCQ)" rules={[{ required: true, message: "Nhập NAV" }]}>
               <NumberInput min={0} placeholder="vd 90.000" style={{ width: 160 }} />

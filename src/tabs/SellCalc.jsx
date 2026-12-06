@@ -4,10 +4,10 @@ import NumberInput from "../NumberInput.jsx";
 import { useData } from "../data.jsx";
 import * as store from "../lib/store.js";
 import { estimateSell, holding } from "../lib/calc.js";
-import { DOWN, navFmt, num, pct, pnlColor, today, vnd } from "../format.js";
+import { DOWN, dmy, navFmt, num, pct, pnlColor, today, vnd } from "../format.js";
 
 const lotColumns = [
-  { title: "Lô mua", dataIndex: "tradeDate" },
+  { title: "Lô mua", dataIndex: "tradeDate", render: dmy },
   { title: "CCQ bán", dataIndex: "unitsSold", align: "right", render: (v) => num(v) },
   { title: "Ngày giữ", dataIndex: "holdingDays", align: "right" },
   { title: "Phí", dataIndex: "feeRate", align: "right", render: (v) => num(v * 100) + "%" },

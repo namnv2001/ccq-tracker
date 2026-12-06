@@ -8,6 +8,7 @@ import SellCalc from "./tabs/SellCalc.jsx";
 import BuyCalc from "./tabs/BuyCalc.jsx";
 import Fees from "./tabs/Fees.jsx";
 import Funds from "./tabs/Funds.jsx";
+import { dmy, today } from "./format.js";
 
 const TABS = [
   { key: "dashboard", label: "Tổng quan", children: <Dashboard /> },
@@ -54,7 +55,7 @@ export default function App({ mode, onModeChange }) {
       <Layout.Header style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12, height: "auto", lineHeight: "normal", padding: md ? "14px 24px" : "12px 16px", borderBottom: `1px solid ${token.colorBorderSecondary}` }}>
         <img src="/favicon.svg" alt="" width={28} height={28} />
         <Typography.Title level={4} style={{ margin: 0, whiteSpace: "nowrap" }}>CCQ Tracker</Typography.Title>
-        {md && <Tag>Cập nhật: {new Date().toLocaleDateString("vi-VN")}</Tag>}
+        {md && <Tag>Cập nhật: {dmy(today())}</Tag>}
         <div style={{ flex: 1 }} />
         <Space wrap>
           <Switch

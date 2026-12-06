@@ -4,7 +4,7 @@ import { api } from "./api.js";
 import { useData } from "./data.jsx";
 import ChartCanvas from "./ChartCanvas.jsx";
 import { fundSlices, portfolioSlices } from "./lib/holdings.js";
-import { COLORS, num, vnd } from "./format.js";
+import { COLORS, dmy, num, vnd } from "./format.js";
 
 const ALL = "__all__";
 
@@ -89,7 +89,7 @@ export default function IndustryCard() {
       {body}
       {!loading && !error && (
         <Typography.Paragraph type="secondary" style={{ marginTop: 8, marginBottom: 0, fontSize: 12 }}>
-          Tỷ trọng theo % giá trị tài sản ròng, số liệu báo cáo của quỹ{reportDate ? ` (kỳ ${reportDate})` : ""} lấy từ fmarket.
+          Tỷ trọng theo % giá trị tài sản ròng, số liệu báo cáo của quỹ{reportDate ? ` (kỳ ${dmy(reportDate)})` : ""} lấy từ fmarket.
           {selected === ALL && " Tất cả quỹ = gộp theo giá trị hiện thời của từng quỹ trong danh mục."}
           {selected === ALL && missing.length > 0 && ` Chưa có dữ liệu: ${missing.join(", ")}.`}
         </Typography.Paragraph>

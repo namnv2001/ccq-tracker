@@ -4,7 +4,7 @@ import { useData } from "../data.jsx";
 import * as store from "../lib/store.js";
 import ChartCanvas from "../ChartCanvas.jsx";
 import IndustryCard from "../IndustryCard.jsx";
-import { COLORS, DOWN, UP, assetLabel, num, pct, pnlColor, vnd } from "../format.js";
+import { COLORS, DOWN, UP, assetLabel, dmy, num, pct, pnlColor, vnd } from "../format.js";
 
 const AXES = { x: { ticks: { maxTicksLimit: 8 } } };
 
@@ -91,7 +91,7 @@ function NavChart({ db, codes }) {
     return {
       type: "line",
       data: {
-        labels: hist.map((h) => h.navDate),
+        labels: hist.map((h) => dmy(h.navDate)),
         datasets: [
           { label: "NAV", data: hist.map((h) => h.nav), borderColor: COLORS[0], backgroundColor: COLORS[0], pointRadius: 0, tension: 0.2 },
           {

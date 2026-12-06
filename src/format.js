@@ -6,6 +6,7 @@ export const navFmt = (n) => nf({ maximumFractionDigits: 4 }).format(n || 0) + "
 export const pct = (x) => (x >= 0 ? "+" : "") + num(x * 100, 2) + "%";
 // sv-SE formats as YYYY-MM-DD in the local time zone; toISOString() would give yesterday before 07:00 in Vietnam.
 export const today = () => new Date().toLocaleDateString("sv-SE");
+export const dmy = (iso) => (iso ? iso.slice(0, 10).split("-").reverse().join("/") : "");
 
 // Mid-tone so one value stays legible on both antd's white and near-black surfaces.
 export const UP = "#119b63";
